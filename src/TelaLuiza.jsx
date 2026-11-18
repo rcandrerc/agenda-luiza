@@ -150,7 +150,7 @@ function TarefaAnterior({ tarefa, dia, justificativa }) {
   );
 }
 
-function Tarefa({ tarefa, dia, conclusao, foto, valor, justificativa }) {
+export function Tarefa({ tarefa, dia, conclusao, foto, valor, justificativa }) {
   const [enviando, setEnviando] = useState(false);
   const [pedirFoto, setPedirFoto] = useState(false);
   const entrada = useRef(null);

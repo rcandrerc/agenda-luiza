@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import Topo from './Topo';
-import { descreverQuando, formatarDia, hoje, tarefaDoDia, urgenciaPrazo, useConclusoesPeriodo, useTarefas } from './dados';
+import { Tarefa } from './TelaLuiza';
+import { descreverQuando, formatarDia, hoje, tarefaDoDia, urgenciaPrazo, useConclusoesPeriodo, useFotos, useJustificativas, useTarefas } from './dados';
 
 const CABECALHO = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 
 // Mês inteiro com o andamento de cada dia. Toque num dia para ver a lista dele.
-export default function Calendario() {
+export default function Calendario({ membro }) {
   const hojeStr = hoje();
   const [mes, setMes] = useState(hojeStr.slice(0, 7));
   const [sel, setSel] = useState(hojeStr);
@@ -17,6 +18,8 @@ export default function Calendario() {
   const de = `${mes}-01`;
   const ate = `${mes}-${String(diasNoMes).padStart(2, '0')}`;
   const conclusoes = useConclusoesPeriodo(de, ate);
+  const fotos = useFotos(sel);
+  const justificativas = useJustificativas(sel);
 
   function trocarMes(delta) {
     const novo = formatarDia(new Date(ano, m - 1 + delta, 1)).slice(0, 7);
@@ -24,7 +27,7 @@ export default function Calendario() {
     setSel(novo === hojeStr.slice(0, 7) ? hojeStr : `${novo}-01`);
   }
 
-  if (!tarefas || !conclusoes) return <div className="tela"><Topo titulo="Calendário" semProgresso /></div>;
+  if (!tarefas || !conclusoes || !fotos || !justificativas) return <div className="tela"><Topo titulo="Calendário" semProgresso /></div>;
 
   const feitas = new Map(conclusoes.map((c) => [`${c.dia}_${c.tarefaId}`, c]));
   const doDia = (dia) => tarefas.filter((t) => tarefaDoDia(t, dia));
@@ -45,6 +48,9 @@ export default function Calendario() {
   const nomeMes = new Date(ano, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   const lista = doDia(sel);
   const passado = sel <= hojeStr;
+  // Luiza pode marcar hoje e ontem (com foto). Dias mais antigos ficam só para ver.
+  const ontem = formatarDia(new Date(new Date(`${hojeStr}T12:00:00`).getTime() - 86400000));
+  const podeMarcar = membro?.papel === 'filha' && (sel === hojeStr || sel === ontem);
 
   return (
     <div className="tela">
@@ -86,6 +92,7 @@ export default function Calendario() {
             <div className="lista">
               {lista.map((t) => {
                 const c = feitas.get(`${sel}_${t.id}`);
+                if (podeMarcar) return <Tarefa key={t.id} tarefa={t} dia={sel} conclusao={c} foto={fotos[c?.fotoId]} valor={0} justificativa={justificativas[t.id]} />;
                 return (
                   <div key={t.id} className="linha">
                     <span className="emoji" aria-hidden="true">{t.emoji}</span>

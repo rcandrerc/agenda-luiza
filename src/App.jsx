@@ -60,7 +60,7 @@ function Principal({ membro: real, testador }) {
           {comoFilha ? '👤 Ver como pai' : '🧒 Ver como filha'}
         </button>
       )}
-      {aba === 'calendario' ? <Calendario />
+      {aba === 'calendario' ? <Calendario membro={membro} />
         : aba === 'aulas' ? <Aulas />
         : membro.papel === 'filha' ? <TelaLuiza membro={membro} /> : <TelaPais membro={membro} />}
       <nav className="abas" aria-label="Seções">
